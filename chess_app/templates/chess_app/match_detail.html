@@ -1,0 +1,106 @@
+{% extends 'chess_app/base.html' %}
+
+{% block title %}Chess Match #{{ match.id }}{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    // Start polling for match updates
+    var matchId = {{ match.id }};
+    startMatchPolling(matchId);
+});
+</script>
+{% endblock %}
+
+{% block content %}
+<h1 style="text-align:center">Chess Match #{{ match.id }}</h1>
+
+<!-- Match Information -->
+<div class="match-info">
+    <p><strong>White (Challenger):</strong> {{ match.challenger.username }} | 
+       <strong>Black (Opponent):</strong> {{ match.opponent.username }} | 
+       <strong>Move count:</strong> <span id="move-count">{{ match.total_moves }}</span> | 
+       <strong>Current Turn:</strong> <span id="current-turn">{{ game_status.current_turn|default:"Unknown" }}</span></p>
+    
+    {% if game_status.message %}
+        <div class="alert alert-info">
+            {{ game_status.message }}
+        </div>
+    {% endif %}
+    
+    {% if not user_turn and match.match_status == 'ongoing' %}
+        <div class="alert alert-warning">
+            Waiting for {{ match.get_current_player.username }}'s move...
+        </div>
+    {% endif %}
+</div>
+
+<!-- Chessboard -->
+<table id="chessboard" border=1 align="center" class="table-responsive">
+    {% for row in board_data %}
+    <tr>
+        <th>{{ forloop.revcounter }}</th> <!-- Rank numbers -->
+        {% for square, piece in row.items %}
+            <td id="square-{{ square }}">
+                {% autoescape off %}
+                {{ piece }} <!-- Chess piece rendering -->
+                {% endautoescape %}
+            </td>
+        {% endfor %}
+    </tr>
+    {% endfor %}
+    <tr>
+        <th></th>
+        <th>a</th><th>b</th><th>c</th><th>d</th><th>e</th><th>f</th><th>g</th><th>h</th>
+    </tr>
+</table>
+
+<!-- Game Controls -->
+{% if match.match_status == 'ongoing' %}
+<form>
+    <div class="container" align="center">
+        {% if user_turn %}
+            <div class="alert alert-success">
+                <strong>Your turn!</strong> Enter your move below.
+            </div>
+            <label for="id_move">Move:</label>
+            <input type="text" name="move" placeholder="e2e4" style="font-size:small" maxlength=5 minlength=4 required id="move-input">
+            <button type="button" class="btn btn-primary" name="move" onclick="makeMove({{ match.id }});">Make Move</button>
+            <button type="button" class="btn btn-danger" onclick="resignMatch({{ match.id }});">Resign</button>
+            <br><small>Enter moves as: source square + destination square (e.g., e2e4). No chess rule validation.</small>
+        {% else %}
+            <div class="alert alert-warning">
+                <strong>Waiting for opponent's move...</strong>
+            </div>
+            <button type="button" class="btn btn-danger" onclick="resignMatch({{ match.id }});">Resign</button>
+        {% endif %}
+    </div>
+</form>
+{% else %}
+<div class="container" align="center">
+    <div class="alert alert-info">
+        <h4>Game Over</h4>
+        <p>This match has ended. You will be redirected to the menu automatically.</p>
+        <script>
+            setTimeout(function() {
+                window.location.href = "{% url 'match_menu' %}";
+            }, 3000);
+        </script>
+    </div>
+</div>
+{% endif %}
+
+<!-- Latest Move Display -->
+<p id="latest-move" style="text-align:center"></p>
+
+<!-- Move History -->
+{% if match.move_records.exists %}
+<h2>Move History</h2>
+<div style="text-align:center">
+    {% for move in match.move_records.all %}
+        {{ move.move_sequence }}. <strong>{{ move.player.username }}:</strong> {{ move.move_uci_notation }}{% if not forloop.last %} | {% endif %}
+    {% endfor %}
+</div>
+{% endif %}
+{% endblock %}
+

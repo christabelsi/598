@@ -1,0 +1,48 @@
+{% extends 'chess_app/base.html' %}
+
+{% block title %}Login{% endblock %}
+
+{% block content %}
+<h1 style="text-align:center">Chess Game Login</h1>
+
+<div style="max-width: 400px; margin: 0 auto;">
+    {% if form.errors %}
+        <div class="alert alert-danger">
+            {% for field in form %}
+                {% for error in field.errors %}
+                    <p>{{ error }}</p>
+                {% endfor %}
+            {% endfor %}
+            {% for error in form.non_field_errors %}
+                <p>{{ error }}</p>
+            {% endfor %}
+        </div>
+    {% endif %}
+    
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label for="{{ form.username.id_for_label }}">Username:</label>
+            <input type="text" class="form-control" name="{{ form.username.name }}" 
+                   id="{{ form.username.id_for_label }}" placeholder="Enter username" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="{{ form.password.id_for_label }}">Password:</label>
+            <input type="password" class="form-control" name="{{ form.password.name }}" 
+                   id="{{ form.password.id_for_label }}" placeholder="Enter password" required>
+        </div>
+        
+        <div style="text-align:center">
+            <button type="submit" class="btn btn-primary">Login</button>
+        </div>
+    </form>
+    
+    <div style="text-align:center; margin-top: 20px;">
+        <p>Don't have an account? <a href="{% url 'register' %}">Join now</a></p>
+        <p><a href="{% url 'about' %}">Learn more about our chess game</a></p>
+    </div>
+</div>
+{% endblock %}
+

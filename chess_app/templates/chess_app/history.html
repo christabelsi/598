@@ -1,0 +1,98 @@
+{% extends 'chess_app/base.html' %}
+
+{% block title %}History of Chess{% endblock %}
+
+{% block content %}
+<h2>History of Chess</h2>
+<p>Chess is a two-player strategy game played on an 8x8 board with 16 pieces per player. See below for an explanation of the peices.
+    The objective of the game is to checkmate the opponent's King, meaning the King connot escape.
+    The game has three phases: the opening when pieces are developed, the middlegame when tactics and attacks take place, and the endgame when fewer pieces remain and players focus on checkmate.
+    Chess ends when one player checkmates the other, when a stalemate occurs, or when a player resigns.
+    The game requires a blend of strategic thinking, tactical maneuvering, and foresight, with a large set of possibilities each time it is played.</p>
+<p>
+    Early versions of the game we call Chess were actually more of a tool for military strategy than for leisure.
+    The concept is around 1.5 milenia old. It was played on the Ashtapada board which was used for other games and is likely why Chess is still an 8 x 8 grid. 
+    Before the game was called Chess it was called Chaturang. However when the game was adopted into Persia from India it got its modern name. 
+    In China peices were played on the intersections similar to go. When the game was popularized in europe, it used as an alagory for class stucture and tought in formal education.
+    Then in the enlightenment era it took on new cultural meaning as a creative expression, with damatic plays being favored. 
+    Another pivotal moment for the game came in  1997 whe deep blue was the first program to beat a reigning champion. <sub> Source:
+        https://youtu.be/YeB-1F-UKO0 </sub>
+</p>
+
+{% if user.is_authenticated %}
+<!-- Your Game History -->
+<h2>Your Game History</h2>
+{% if matches %}
+<table class="table table-striped" id="match-history-table">
+    <thead>
+        <tr>
+            <th>Game ID</th>
+            <th>Opponent</th>
+            <th>Your Color</th>
+            <th>Total Moves</th>
+            <th>Result</th>
+            <th>Status</th>
+            <th>Date</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for match in matches %}
+        <tr>
+            <td>#{{ match.id }}</td>
+            <td>
+                {% if match.challenger == user %}
+                    {{ match.opponent.username|default:"Waiting..." }}
+                {% else %}
+                    {{ match.challenger.username }}
+                {% endif %}
+            </td>
+            <td>
+                {% if match.challenger == user %}
+                    White
+                {% else %}
+                    Black
+                {% endif %}
+            </td>
+            <td>{{ match.total_moves }}</td>
+            <td>
+                {% if match.challenger == user %}
+                    {% if match.challenger_outcome == 'victory' %}
+                        Victory
+                    {% elif match.challenger_outcome == 'defeat' %}
+                        Defeat
+                    {% elif match.challenger_outcome == 'draw' %}
+                        Draw
+                    {% else %}
+                        Ongoing
+                    {% endif %}
+                {% else %}
+                    {% if match.opponent_outcome == 'victory' %}
+                        Victory
+                    {% elif match.opponent_outcome == 'defeat' %}
+                        Defeat
+                    {% elif match.opponent_outcome == 'draw' %}
+                        Draw
+                    {% else %}
+                        Ongoing
+                    {% endif %}
+                {% endif %}
+            </td>
+            <td>
+                {% if match.match_status == 'ongoing' %}
+                    Active
+                    <a href="{% url 'match_detail' match.id %}" class="btn btn-sm btn-outline-primary ml-2">Continue</a>
+                {% else %}
+                    Finished
+                {% endif %}
+            </td>
+            <td>{{ match.date_created|date:"M d, Y" }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>No games played yet. <a href="{% url 'home' %}">Start playing</a> to see your game history here!</p>
+{% endif %}
+{% endif %}
+{% endblock %}
+

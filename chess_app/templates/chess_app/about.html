@@ -1,0 +1,25 @@
+{% extends 'chess_app/base.html' %}
+
+{% block title %}About Me{% endblock %}
+
+{% block content %}
+<h2>About Me</h2>
+<div class="jumbotron, margin">
+    <h2>Christabel Siemens</h2>
+    <a href="https://www.linkedin.com/in/christabelsiemens" target="_blank">
+        <h5>Linkedin Profile</h5>
+    </a>
+    <div class="jumbotron, margin">
+        <p> I was born in LA, and I moved alot during my childhood.
+           I always viewed that as a possitive because it's given me comfort with uncertainty.
+           I also got to travel alot as a young person which was a great experience. I am a CINS major graduating in December 2025. One of my goals is to spend more time on my hobbies.
+           I love cooking, gardening, making art and wood working just to name a few. 
+           I'm excited to graduate and hopfully find a job at a small company where I can make an impact. 
+           Some of my interests are sustainability, community building and teaching diverse groups how to harness technology. 
+           I hope these will be areas I continue to explore through out my career.</p>
+        {% load static %}
+        <img src="{% static 'chess_app/images/IMG_9628.jpg' %}" alt="Christabel" style="max-width: 300px; height: auto; border-radius: 8px; margin-top: 10px;">
+    </div>
+</div>
+{% endblock %}
+

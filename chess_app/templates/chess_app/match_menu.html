@@ -1,0 +1,113 @@
+{% extends 'chess_app/base.html' %}
+
+{% block title %}Chess Game Menu{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    // Start polling for updates
+    startMenuPolling();
+});
+</script>
+{% endblock %}
+
+{% block content %}
+<h1 style="text-align:center">Chess Game Menu</h1>
+
+<h2>Available Players</h2>
+<div id="available-users-list">
+    {% if available_users %}
+        {% for user in available_users %}
+        <p><strong>{{ user.username }}</strong> (Online) 
+           <button class="btn btn-primary btn-sm" onclick="sendMatchRequest({{ user.id }})">Challenge</button>
+        </p>
+        {% endfor %}
+    {% else %}
+        <p>No other players online right now</p>
+    {% endif %}
+</div>
+                
+<h2>Match Requests</h2>
+<div id="match-requests-list">
+    {% if pending_requests %}
+        {% for request in pending_requests %}
+        <p>
+            {% if request.sender == user %}
+                Request sent to <strong>{{ request.receiver.username }}</strong>
+                <button class="btn btn-secondary btn-sm" onclick="handleMatchRequest({{ request.id }}, 'revoke')">Revoke</button>
+            {% else %}
+                Request from <strong>{{ request.sender.username }}</strong>
+                <button class="btn btn-success btn-sm" onclick="handleMatchRequest({{ request.id }}, 'accept')">Accept</button>
+                <button class="btn btn-danger btn-sm" onclick="handleMatchRequest({{ request.id }}, 'decline')">Decline</button>
+            {% endif %}
+        </p>
+        {% endfor %}
+    {% else %}
+        <p>No pending requests</p>
+    {% endif %}
+</div>
+
+<h2>Recent Games</h2>
+{% if matches %}
+<table class="table table-striped" id="match-history-table">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Opponent</th>
+            <th>Moves</th>
+            <th>Result</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for match in matches %}
+        <tr>
+            <td>#{{ match.id }}</td>
+            <td>
+                {% if match.challenger == user %}
+                    {{ match.opponent.username|default:"Waiting..." }}
+                {% else %}
+                    {{ match.challenger.username }}
+                {% endif %}
+            </td>
+            <td>{{ match.total_moves }}</td>
+            <td>
+                {% if match.challenger == user %}
+                    {% if match.challenger_outcome == 'victory' %}
+                        Win
+                    {% elif match.challenger_outcome == 'defeat' %}
+                        Loss
+                    {% elif match.challenger_outcome == 'draw' %}
+                        Draw
+                    {% else %}
+                        -
+                    {% endif %}
+                {% else %}
+                    {% if match.opponent_outcome == 'victory' %}
+                        Win
+                    {% elif match.opponent_outcome == 'defeat' %}
+                        Loss
+                    {% elif match.opponent_outcome == 'draw' %}
+                        Draw
+                    {% else %}
+                        -
+                    {% endif %}
+                {% endif %}
+            </td>
+            <td>
+                {% if match.match_status == 'ongoing' %}
+                    <a href="{% url 'match_detail' match.id %}" class="btn btn-sm btn-primary">Continue</a>
+                {% else %}
+                    Finished
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+<p><a href="{% url 'history' %}" class="btn btn-outline-primary">View Full History</a></p>
+{% else %}
+<p>No games yet. Challenge someone to start your first match!</p>
+{% endif %}
+{% endblock %}
+
